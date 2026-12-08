@@ -16,10 +16,19 @@
   }
 }
 
+/* Desktop: scroll inside the panel, about as tall as the details panel. Stacked columns: normal flow. */
 .character-list {
   margin: 0;
   padding: 0;
   list-style: none;
+  max-height: 520px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @media (max-width: 768px) {
+    max-height: none;
+    overflow-y: visible;
+  }
 }
 
 .character {

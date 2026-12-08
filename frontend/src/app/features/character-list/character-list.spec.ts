@@ -148,5 +148,49 @@ describe('CharacterList', () => {
 
       expect(buttons()[0].getAttribute('aria-current')).toBe('true');
     });
+
+    describe('keeping the selection visible', () => {
+      // jsdom has no layout: give the scrolling list and the items explicit boxes.
+      function box(top: number, bottom: number): DOMRect {
+        return { top, bottom, left: 0, right: 200, width: 200, height: bottom - top } as DOMRect;
+      }
+
+      function layOut(itemBoxes: [number, number][]): ReturnType<typeof vi.fn>[] {
+        const list = el().querySelector<HTMLElement>('ul.character-list')!;
+        vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(box(0, 520));
+        return buttons().map((button, i) => {
+          vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(box(...itemBoxes[i]));
+          const scroll = vi.fn();
+          button.scrollIntoView = scroll;
+          return scroll;
+        });
+      }
+
+      it('scrolls the newly selected character into view when it is outside the list', async () => {
+        await render();
+        const [, leiaScroll] = layOut([
+          [0, 40],
+          [600, 640],
+        ]);
+
+        store.selectedId.set(5);
+        await fixture.whenStable();
+
+        expect(leiaScroll).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+      });
+
+      it('does not scroll when the newly selected character is already visible', async () => {
+        await render();
+        const scrolls = layOut([
+          [0, 40],
+          [40, 80],
+        ]);
+
+        store.selectedId.set(5);
+        await fixture.whenStable();
+
+        scrolls.forEach((scroll) => expect(scroll).not.toHaveBeenCalled());
+      });
+    });
   });
 });

@@ -53,7 +53,7 @@ cd frontend && npx ng test --watch=false
 |---|---|---|
 | Backend unit (xUnit + NSubstitute) | `StarWarsDatapad.UnitTests` | 85 |
 | Backend integration (xUnit + `WebApplicationFactory`) | `StarWarsDatapad.IntegrationTests` | 19 |
-| Frontend (Vitest via the Angular CLI) | `frontend` (10 spec files) | 116 |
+| Frontend (Vitest via the Angular CLI) | `frontend` (10 spec files) | 118 |
 
 **No test calls the real SWAPI.** Unit tests stub `HttpMessageHandler` or substitute `ISwapiClient`. Integration tests replace `ISwapiClient` with an in-memory fake. Frontend tests mock HTTP with `provideHttpClientTesting()`.
 
@@ -135,7 +135,7 @@ Every behavior was built red → green → refactor:
 
 - **Backend unit tests (85).** Cover the SWAPI client (status codes, timeouts, malformed JSON, caller cancellation), the cache decorator (hits, expiry, failures not cached), `CharacterService` (search, details composition, Human assumption, partial failure, `unknown`/`n/a` normalization, unresolvable references), `SwapiUrl` and `SwapiValue`.
 - **Backend integration tests (19).** Use `WebApplicationFactory<Program>` with a fake `ISwapiClient` to check the HTTP contract: routing, validation (400), 404, 502, `problem+json` content types, camelCase, no upstream detail leaked, DI registration and the OpenAPI document.
-- **Frontend tests (116, Vitest).** Cover `CharacterApiService` with `provideHttpClientTesting()`, `DatapadStore` (debounce, latest-wins, retry, error mapping), every component's loading, empty and error states, and the shared formatters.
+- **Frontend tests (118, Vitest).** Cover `CharacterApiService` with `provideHttpClientTesting()`, `DatapadStore` (debounce, latest-wins, retry, error mapping), every component's loading, empty and error states, and the shared formatters.
 
 ### Intentionally not tested
 
