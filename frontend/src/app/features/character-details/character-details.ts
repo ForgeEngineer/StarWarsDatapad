@@ -3,6 +3,8 @@ import { Component, computed, inject } from '@angular/core';
 import { DatapadStore } from '../../core/datapad.store';
 import { CharacterAttributes, CharacterSection, PlanetInfo, SpeciesInfo } from '../../core/models';
 import { formatValue } from '../../shared/format-value';
+import { CraftList } from '../craft-list/craft-list';
+import { Films } from '../films/films';
 
 /** One label/value line of a details table. */
 interface Row {
@@ -13,10 +15,13 @@ interface Row {
 const ASSUMED_SPECIES_NOTE =
   'SWAPI does not list a species for this character; humans are unlisted by convention';
 
-/** The details panel: the selected character's attributes, species and homeworld. */
+/**
+ * The details panel: the selected character's attributes, species and homeworld, then the
+ * films, starships and vehicles sections below it once the details have loaded.
+ */
 @Component({
   selector: 'app-character-details',
-  imports: [NgTemplateOutlet],
+  imports: [CraftList, Films, NgTemplateOutlet],
   templateUrl: './character-details.html',
   styleUrl: './character-details.scss',
 })

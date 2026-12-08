@@ -254,4 +254,64 @@ describe('CharacterDetailsComponent', () => {
       });
     });
   });
+
+  describe('films, starships and vehicles', () => {
+    function craftList(title: string): HTMLElement | undefined {
+      return Array.from(el().querySelectorAll<HTMLElement>('app-craft-list')).find(
+        (list) => list.querySelector('h3')?.textContent?.trim() === title,
+      );
+    }
+
+    it.each<DetailsState>([
+      { status: 'idle' },
+      { status: 'loading' },
+      { status: 'notFound' },
+      { status: 'error', errorMessage: 'Something went wrong loading this character.' },
+    ])('are not shown while $status', async (state) => {
+      await render(state);
+
+      expect(el().querySelector('app-films')).toBeNull();
+      expect(el().querySelector('app-craft-list')).toBeNull();
+    });
+
+    it('are shown below the details once loaded, in that order', async () => {
+      await render({
+        status: 'loaded',
+        data: lukeDetails({
+          films: [{ title: 'A New Hope', episodeId: 4, releaseDate: null, appearsIn: true }],
+          starships: [
+            {
+              name: 'X-wing',
+              class: 'Starfighter',
+              model: 'T-65 X-wing',
+              manufacturer: 'Incom Corporation',
+              crew: '1',
+              passengers: '0',
+            },
+          ],
+        }),
+      });
+
+      expect(el().querySelector('app-films')?.textContent).toContain('A New Hope');
+      expect(craftList('STARSHIPS')?.textContent).toContain('X-wing');
+      expect(craftList('VEHICLES')?.textContent).toContain('No vehicles.');
+
+      const order = Array.from(
+        el().querySelectorAll('article, app-films, app-craft-list'),
+        (node) => node.tagName.toLowerCase(),
+      );
+      expect(order).toEqual(['article', 'app-films', 'app-craft-list', 'app-craft-list']);
+    });
+
+    it('pass on which of them SWAPI failed to load', async () => {
+      await render({
+        status: 'loaded',
+        data: lukeDetails({ unavailableSections: ['films', 'starships', 'vehicles'] }),
+      });
+
+      expect(el().querySelector('app-films')?.textContent).toContain("Couldn't load films.");
+      expect(craftList('STARSHIPS')?.textContent).toContain("Couldn't load starships.");
+      expect(craftList('VEHICLES')?.textContent).toContain("Couldn't load vehicles.");
+    });
+  });
 });

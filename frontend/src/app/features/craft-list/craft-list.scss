@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.crafts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.thumbnail {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  background: var(--color-bg);
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.craft-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+  }
+}
+
+.craft-name {
+  font-weight: 700;
+}
+
+.craft-class {
+  color: var(--color-muted);
+}
+
+.crew,
+.model {
+  font-size: 0.85rem;
+}

@@ -1,0 +1,22 @@
+<section class="panel" aria-labelledby="films-title">
+  <h3 id="films-title" class="panel-title">FILMS</h3>
+
+  @if (unavailable()) {
+    <p class="section-message">Couldn't load films.</p>
+  } @else if (ordered().length === 0) {
+    <p class="section-message">No films.</p>
+  } @else {
+    <ul class="films">
+      @for (film of ordered(); track film.episodeId) {
+        <li class="film" [class.absent]="!film.appearsIn">
+          <div class="poster" aria-hidden="true"></div>
+          <p class="film-title">{{ film.title }}</p>
+          <p class="episode">{{ film.episode }}</p>
+          @if (!film.appearsIn) {
+            <span class="visually-hidden">(character does not appear)</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

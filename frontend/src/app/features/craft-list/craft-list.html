@@ -1,0 +1,26 @@
+<section class="panel" [attr.aria-labelledby]="headingId">
+  <h3 [id]="headingId" class="panel-title">{{ title() }}</h3>
+
+  @if (unavailable()) {
+    <p class="section-message">Couldn't load {{ noun() }}.</p>
+  } @else if (rows().length === 0) {
+    <p class="section-message">No {{ noun() }}.</p>
+  } @else {
+    <ul class="crafts">
+      @for (craft of rows(); track $index) {
+        <li class="craft">
+          <svg class="thumbnail" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect x="0.5" y="0.5" width="39" height="39" />
+            <path d="M0 0L40 40M40 0L0 40" />
+          </svg>
+          <div class="craft-info">
+            <p class="craft-name">{{ craft.name }}</p>
+            <p class="craft-class">{{ craft.class }}</p>
+            <p class="crew">Crew / Passengers: {{ craft.crew }}</p>
+            <p class="model">Model / Manufacturer: {{ craft.model }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

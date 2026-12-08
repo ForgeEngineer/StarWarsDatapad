@@ -64,6 +64,21 @@
           </section>
         </div>
       </article>
+
+      <app-films [films]="character.films" [unavailable]="isUnavailable('films')" />
+
+      <div class="craft-row">
+        <app-craft-list
+          title="STARSHIPS"
+          [items]="character.starships"
+          [unavailable]="isUnavailable('starships')"
+        />
+        <app-craft-list
+          title="VEHICLES"
+          [items]="character.vehicles"
+          [unavailable]="isUnavailable('vehicles')"
+        />
+      </div>
     }
   }
 }
