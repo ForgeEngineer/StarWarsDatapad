@@ -58,6 +58,8 @@ TODO: Caching and server-side search, Clean Architecture without CQRS, signals-b
 - **Whole-collection fetch + in-memory cache.** swapi.info returns each collection as one full JSON array (no pagination, no search), so the backend fetches whole collections (`people`, `films`, `species`, `planets`, `starships`, `vehicles`) and caches each in `IMemoryCache` with an absolute expiration (`Swapi:CacheDurationMinutes`, default 6 hours). That is about 6 upstream calls in total, against 10–15 per character if each related resource were fetched by URL. Tradeoff: the first request is slower, and data can be stale for up to the cache duration. That is acceptable for data that effectively never changes.
 - **Single `SwapiUnavailableException` boundary.** `SwapiClient` turns every upstream failure (non-success status, network error, timeout, malformed or null body) into one Application-layer exception, so the API layer can map all of them to one HTTP result (502). Caller cancellation is deliberately not wrapped.
 - **Caching as a decorator.** `CachedSwapiClient` wraps the typed `SwapiClient` behind the same `ISwapiClient` interface. `SwapiClient` stays focused on HTTP and JSON, and each class is unit tested on its own. Failures are never cached.
+- **Domain models separate from SWAPI records.** `CharacterSummary` (and the models that follow) live in Domain; the `Swapi*` records in Application mirror SWAPI's JSON exactly. SWAPI's shape is an external contract we don't control, so `CharacterService` acts as the anti-corruption boundary: SWAPI records go in, our models come out, and a change upstream is absorbed in one place.
+- **Server-side search.** swapi.info has no search endpoint, so `CharacterService.SearchAsync` filters the cached `people` collection itself: a trimmed, case- and accent-insensitive *contains* match on the name (`CompareInfo.IndexOf` with `IgnoreCase | IgnoreNonSpace`, so `padme` finds `Padmé Amidala`), results sorted by name. Over about 80 cached records this is effectively free. This relies on ICU culture data, so the API must not run with `InvariantGlobalization=true`.
 
 ## Alternatives considered
 
@@ -66,6 +68,9 @@ TODO: Options weighed and why they were not chosen.
 ## Assumptions
 
 TODO: Assumptions made about SWAPI data and the requirements.
+
+- **Search matches on name only.** Other fields (species, homeworld, films) are not searched.
+- **A character's id is the trailing numeric segment of its SWAPI URL** (`https://swapi.info/api/people/1` → `1`; a trailing slash is tolerated). This is derived in one place, `SwapiUrl.TryGetId`. A person whose URL has no parseable id is left out of results instead of failing the request.
 
 ## Risks & limitations
 
