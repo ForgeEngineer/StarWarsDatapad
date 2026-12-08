@@ -26,7 +26,7 @@ Star Wars character explorer built as a technical exercise. Backend is an ASP.NE
 | `tests/StarWarsDatapad.IntegrationTests` | xUnit + `WebApplicationFactory<Program>`, with a fake `ISwapiClient` (never hit the real SWAPI in tests). | Api |
 
 - Each layer exposes one `IServiceCollection` extension (`AddApplication()`, `AddInfrastructure(IConfiguration)`) called from `Program.cs`. Register new services there.
-- Configuration: `Swapi:BaseUrl` in `appsettings.json`.
+- Configuration: `Swapi:BaseUrl`, `Swapi:TimeoutSeconds` and `Swapi:CacheDurationMinutes` in `appsettings.json` (validated at startup).
 - Tests use plain xUnit `Assert` — **no FluentAssertions**.
 
 ### Data handling
@@ -45,6 +45,7 @@ Star Wars character explorer built as a technical exercise. Backend is an ASP.NE
 
 - Standalone components only; state in **signals** (`signal`, `computed`, `input`, `output`).
 - A single `CharacterApiService` does all HTTP. Base path comes from the `API_BASE_PATH` token (`src/app/core/api.config.ts`, value `/api`); `ng serve` proxies `/api` to the backend via `proxy.conf.json`.
+- UI state (query, list, selection, details) lives in `DatapadStore` (`src/app/core/datapad.store.ts`); components read its signals or take `input()`s.
 - Every view handles **loading**, **empty** and **error** states, and each state has a test.
 - Hand-rolled SCSS, no UI library. Theme variables live in `src/styles.scss`.
 - Tests run on Vitest (Angular's default runner). Mock HTTP with `provideHttpClientTesting()`.
