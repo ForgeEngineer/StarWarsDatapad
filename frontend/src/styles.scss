@@ -5,6 +5,15 @@
   --color-muted: #8b98a5;
   --color-accent: #ffe81f;
   --color-border: #2a3340;
+  --color-hover: #1b2330;
+  --color-selected: #222c3a;
+  --color-focus: #ffe81f;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --radius: 4px;
 }
 
 *,
@@ -24,4 +33,20 @@ body {
     Roboto,
     sans-serif;
   line-height: 1.5;
+}
+
+/* Wireframe-style bordered box, shared by the list and details columns. */
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.panel-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
 }

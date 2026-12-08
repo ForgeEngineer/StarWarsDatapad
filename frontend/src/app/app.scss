@@ -5,7 +5,11 @@
 }
 
 .app-header {
-  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
 
   h1 {
@@ -17,5 +21,27 @@
 
 .app-main {
   flex: 1;
-  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) 1fr;
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.details-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-main {
+    grid-template-columns: 1fr;
+  }
 }

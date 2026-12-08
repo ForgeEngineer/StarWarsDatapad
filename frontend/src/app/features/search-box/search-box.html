@@ -1,0 +1,9 @@
+<input
+  class="search-input"
+  type="search"
+  placeholder="Search characters"
+  aria-label="Search characters"
+  autocomplete="off"
+  [value]="store.query()"
+  (input)="onInput($event)"
+/>

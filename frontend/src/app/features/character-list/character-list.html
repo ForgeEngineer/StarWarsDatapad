@@ -1,0 +1,44 @@
+<section class="panel" aria-labelledby="character-list-title">
+  <h2 id="character-list-title" class="panel-title">CHARACTERS</h2>
+
+  @let state = store.characters();
+  @switch (state.status) {
+    @case ('loading') {
+      <p class="state-message" role="status">Loading characters…</p>
+    }
+    @case ('error') {
+      <div class="state-message error" role="alert">
+        <p>{{ state.errorMessage }}</p>
+        <button type="button" class="retry" (click)="store.retry()">Retry</button>
+      </div>
+    }
+    @case ('loaded') {
+      @if (state.items.length === 0) {
+        <p class="state-message">
+          @if (term()) {
+            No characters match “{{ term() }}”.
+          } @else {
+            No characters found.
+          }
+        </p>
+      } @else {
+        <ul class="character-list">
+          @for (character of state.items; track character.id) {
+            @let selected = character.id === store.selectedId();
+            <li>
+              <button
+                type="button"
+                class="character"
+                [class.selected]="selected"
+                [attr.aria-current]="selected ? 'true' : null"
+                (click)="store.select(character.id)"
+              >
+                {{ character.name }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
