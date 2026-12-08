@@ -4,9 +4,13 @@
 
 TODO: What the app does and the scope of the exercise.
 
-## Running the application
+## Prerequisites
 
-Prerequisites: .NET 10 SDK, Node.js (LTS) and npm.
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (`backend/global.json` pins SDK 10.0.100 with `rollForward: latestFeature`, so any 10.0.x feature band works).
+- [Node.js](https://nodejs.org/) 20 or later, with npm.
+- Angular CLI: optional. The npm scripts and `npx ng ...` use the project-local CLI.
+
+## Running the application
 
 1. Start the API (from the repo root):
 
@@ -51,6 +55,10 @@ TODO: Layers, dependencies and request flow from the Angular UI to SWAPI.
 
 TODO: Caching and server-side search, Clean Architecture without CQRS, signals-based UI.
 
+- **Whole-collection fetch + in-memory cache.** swapi.info returns each collection as one full JSON array (no pagination, no search), so the backend fetches whole collections (`people`, `films`, `species`, `planets`, `starships`, `vehicles`) and caches each in `IMemoryCache` with an absolute expiration (`Swapi:CacheDurationMinutes`, default 6 hours). That is about 6 upstream calls in total, against 10–15 per character if each related resource were fetched by URL. Tradeoff: the first request is slower, and data can be stale for up to the cache duration. That is acceptable for data that effectively never changes.
+- **Single `SwapiUnavailableException` boundary.** `SwapiClient` turns every upstream failure (non-success status, network error, timeout, malformed or null body) into one Application-layer exception, so the API layer can map all of them to one HTTP result (502). Caller cancellation is deliberately not wrapped.
+- **Caching as a decorator.** `CachedSwapiClient` wraps the typed `SwapiClient` behind the same `ISwapiClient` interface. `SwapiClient` stays focused on HTTP and JSON, and each class is unit tested on its own. Failures are never cached.
+
 ## Alternatives considered
 
 TODO: Options weighed and why they were not chosen.
@@ -62,6 +70,10 @@ TODO: Assumptions made about SWAPI data and the requirements.
 ## Risks & limitations
 
 TODO: Upstream availability, cache staleness, data quality.
+
+- **No retry or backoff.** One failed SWAPI call fails the request. With more time I would add `Microsoft.Extensions.Http.Resilience` (retry with jitter, circuit breaker).
+- **Cold-cache stampede.** Concurrent requests on an empty cache may each call SWAPI for the same collection before the first result is cached. This is harmless for correctness and limited to about 6 small calls.
+- **Per-instance cache.** `IMemoryCache` is local to the process, so multiple instances each warm their own cache, and a restart empties it. A distributed cache would be needed to scale out.
 
 ## What I'd do with more time
 
