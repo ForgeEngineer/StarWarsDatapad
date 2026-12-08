@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StarWarsDatapad.Api/StarWarsDatapad.Api.csproj" />
+    <Project Path="src/StarWarsDatapad.Application/StarWarsDatapad.Application.csproj" />
+    <Project Path="src/StarWarsDatapad.Domain/StarWarsDatapad.Domain.csproj" />
+    <Project Path="src/StarWarsDatapad.Infrastructure/StarWarsDatapad.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StarWarsDatapad.IntegrationTests/StarWarsDatapad.IntegrationTests.csproj" />
+    <Project Path="tests/StarWarsDatapad.UnitTests/StarWarsDatapad.UnitTests.csproj" />
+  </Folder>
+</Solution>

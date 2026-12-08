@@ -1,0 +1,29 @@
+# --- .NET ---
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userprefs
+TestResults/
+*.trx
+coverage*.xml
+
+# --- Angular / Node ---
+node_modules/
+dist/
+.angular/
+coverage/
+npm-debug.log*
+yarn-error.log*
+
+# --- Editors / OS ---
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Local env / secrets ---
+.env
+.env.*
+*.local.json
