@@ -15,6 +15,8 @@ public sealed class CharacterService(ISwapiClient swapi) : ICharacterService
 
     private static readonly CompareInfo Comparer = CultureInfo.InvariantCulture.CompareInfo;
 
+    private const string HumanSpeciesName = "Human";
+
     private static readonly StringComparer NameOrder = StringComparer.InvariantCultureIgnoreCase;
 
     public async Task<IReadOnlyList<CharacterSummary>> SearchAsync(string? query, CancellationToken cancellationToken)
@@ -48,6 +50,7 @@ public sealed class CharacterService(ISwapiClient swapi) : ICharacterService
         }
 
         // Joins are by numeric id (SwapiUrl), never by URL string, so a trailing slash on either side doesn't matter.
+        var hasExplicitSpecies = person.Species.Count > 0;
         var speciesId = IdOf(person.Species.FirstOrDefault());
         var homeworldId = IdOf(person.Homeworld);
         var filmIds = IdsOf(person.Films);
@@ -59,13 +62,15 @@ public sealed class CharacterService(ISwapiClient swapi) : ICharacterService
         // Sequential on purpose: the collections are cached, and the order of UnavailableSections stays fixed.
         var loader = new SectionLoader(cancellationToken);
 
-        var species = speciesId is { } sid
-            ? await loader.LoadAsync(
+        // SWAPI leaves species empty for humans, so an empty list is still fetched, to assume Human.
+        // An explicit species URL that doesn't parse has nothing to resolve: it is not "no species".
+        var species = hasExplicitSpecies && speciesId is null
+            ? null
+            : await loader.LoadAsync(
                 CharacterSections.Species,
                 swapi.GetSpeciesAsync,
-                all => FindById(all, s => s.Url, sid) is { } s ? ToSpeciesInfo(s) : null,
-                whenUnavailable: null)
-            : null;
+                all => ResolveSpecies(all, speciesId),
+                whenUnavailable: null);
 
         var homeworld = homeworldId is { } pid
             ? await loader.LoadAsync(
@@ -149,13 +154,28 @@ public sealed class CharacterService(ISwapiClient swapi) : ICharacterService
         HairColor: SwapiValue.Normalize(p.HairColor),
         SkinColor: SwapiValue.Normalize(p.SkinColor));
 
-    private static SpeciesInfo ToSpeciesInfo(SwapiSpecies s) => new(
+    /// <summary>The species with <paramref name="speciesId"/>, or, when there is none, Human marked as assumed.</summary>
+    private static SpeciesInfo? ResolveSpecies(IReadOnlyList<SwapiSpecies> all, int? speciesId)
+    {
+        if (speciesId is { } id)
+        {
+            return FindById(all, s => s.Url, id) is { } given ? ToSpeciesInfo(given, isAssumed: false) : null;
+        }
+
+        return all.FirstOrDefault(IsHuman) is { } human ? ToSpeciesInfo(human, isAssumed: true) : null;
+    }
+
+    private static bool IsHuman(SwapiSpecies s) =>
+        string.Equals(s.Name, HumanSpeciesName, StringComparison.OrdinalIgnoreCase);
+
+    private static SpeciesInfo ToSpeciesInfo(SwapiSpecies s, bool isAssumed) => new(
         s.Name,
         Classification: SwapiValue.Normalize(s.Classification),
         Designation: SwapiValue.Normalize(s.Designation),
         AverageHeight: SwapiValue.Normalize(s.AverageHeight),
         AverageLifespan: SwapiValue.Normalize(s.AverageLifespan),
-        Language: SwapiValue.Normalize(s.Language));
+        Language: SwapiValue.Normalize(s.Language),
+        IsAssumed: isAssumed);
 
     private static PlanetInfo ToPlanetInfo(SwapiPlanet p) => new(
         p.Name,

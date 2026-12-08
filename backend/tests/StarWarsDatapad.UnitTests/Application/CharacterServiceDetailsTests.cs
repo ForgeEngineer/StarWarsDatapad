@@ -191,7 +191,9 @@ public class CharacterServiceDetailsTests
     {
         var details = await GetExistingAsync(1);
 
-        Assert.Equal(new SpeciesInfo("Human", "mammal", "sentient", "180", "120", "Galactic Basic"), details.Species);
+        Assert.Equal(
+            new SpeciesInfo("Human", "mammal", "sentient", "180", "120", "Galactic Basic", IsAssumed: false),
+            details.Species);
     }
 
     [Fact]
@@ -201,18 +203,71 @@ public class CharacterServiceDetailsTests
 
         var details = await GetExistingAsync(1);
 
-        Assert.Equal(new SpeciesInfo("Droid", "artificial", "sentient", null, "indefinite", null), details.Species);
+        Assert.Equal(
+            new SpeciesInfo("Droid", "artificial", "sentient", null, "indefinite", null, IsAssumed: false),
+            details.Species);
     }
 
     [Fact]
-    public async Task GetDetailsAsync_EmptySpeciesList_SpeciesNullAndNotUnavailable()
+    public async Task GetDetailsAsync_EmptySpeciesList_AssumesHuman()
+    {
+        // SWAPI leaves species empty for humans (Luke, Leia, Han...).
+        GivenPeople(Luke with { Species = [] });
+
+        var details = await GetExistingAsync(1);
+
+        Assert.Equal(
+            new SpeciesInfo("Human", "mammal", "sentient", "180", "120", "Galactic Basic", IsAssumed: true),
+            details.Species);
+        Assert.Empty(details.UnavailableSections);
+    }
+
+    [Theory]
+    [InlineData("human")]
+    [InlineData("HUMAN")]
+    public async Task GetDetailsAsync_EmptySpeciesList_MatchesHumanCaseInsensitively(string name)
     {
         GivenPeople(Luke with { Species = [] });
+        _swapi.GetSpeciesAsync(Arg.Any<CancellationToken>())
+            .Returns([new SwapiSpecies { Name = name, Url = Api + "species/1" }]);
+
+        var details = await GetExistingAsync(1);
+
+        Assert.Equal(name, details.Species?.Name);
+        Assert.True(details.Species?.IsAssumed);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_EmptySpeciesListAndNoHumanSpecies_SpeciesNull()
+    {
+        GivenPeople(Luke with { Species = [] });
+        _swapi.GetSpeciesAsync(Arg.Any<CancellationToken>()).Returns([Species[0]]); // Droid only
 
         var details = await GetExistingAsync(1);
 
         Assert.Null(details.Species);
         Assert.Empty(details.UnavailableSections);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_EmptySpeciesListAndSpeciesFetchFails_SpeciesNullAndUnavailable()
+    {
+        GivenPeople(Luke with { Species = [] });
+        _swapi.GetSpeciesAsync(Arg.Any<CancellationToken>())
+            .ThrowsAsync(new SwapiUnavailableException("SWAPI is down"));
+
+        var details = await GetExistingAsync(1);
+
+        Assert.Null(details.Species);
+        Assert.Equal(["species"], details.UnavailableSections);
+    }
+
+    [Fact]
+    public async Task GetDetailsAsync_ExplicitSpecies_IsNotAssumed()
+    {
+        var details = await GetExistingAsync(1);
+
+        Assert.False(details.Species?.IsAssumed);
     }
 
     [Fact]
@@ -379,9 +434,9 @@ public class CharacterServiceDetailsTests
     public async Task GetDetailsAsync_NothingToResolveAndRelatedFetchesFail_NoSectionReportedUnavailable()
     {
         // Nothing would be shown in these sections anyway, so a failing upstream must not flag them.
+        // Species is not among them: an empty species list still loads species to assume Human.
         GivenPeople(Leia);
         var failure = new SwapiUnavailableException("SWAPI is down");
-        _swapi.GetSpeciesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(failure);
         _swapi.GetPlanetsAsync(Arg.Any<CancellationToken>()).ThrowsAsync(failure);
         _swapi.GetStarshipsAsync(Arg.Any<CancellationToken>()).ThrowsAsync(failure);
         _swapi.GetVehiclesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(failure);
@@ -389,7 +444,6 @@ public class CharacterServiceDetailsTests
         var details = await GetExistingAsync(5);
 
         Assert.Empty(details.UnavailableSections);
-        Assert.Null(details.Species);
         Assert.Null(details.Homeworld);
         Assert.Empty(details.Starships);
         Assert.Empty(details.Vehicles);

@@ -103,7 +103,9 @@ public class CharactersEndpointTests
         Assert.Equal("172", attributes.GetProperty("height").GetString());
         Assert.Equal("blue", attributes.GetProperty("eyeColor").GetString());
 
+        // Luke's species list is empty in the fixture, so Human is assumed.
         Assert.Equal("Human", root.GetProperty("species").GetProperty("name").GetString());
+        Assert.True(root.GetProperty("species").GetProperty("isAssumed").GetBoolean());
         Assert.Equal("Tatooine", root.GetProperty("homeworld").GetProperty("name").GetString());
 
         var films = root.GetProperty("films").EnumerateArray().ToList();
@@ -114,6 +116,21 @@ public class CharactersEndpointTests
         Assert.Equal("Starfighter", root.GetProperty("starships")[0].GetProperty("class").GetString());
         Assert.Equal(["Snowspeeder"], root.GetProperty("vehicles").EnumerateArray().Select(v => v.GetProperty("name").GetString()));
         Assert.Equal(0, root.GetProperty("unavailableSections").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Details_ExplicitSpecies_IsNotAssumed()
+    {
+        await using var factory = new SwapiApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/api/characters/2");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = await ReadJsonAsync(response);
+        var species = json.RootElement.GetProperty("species");
+        Assert.Equal("Droid", species.GetProperty("name").GetString());
+        Assert.False(species.GetProperty("isAssumed").GetBoolean());
     }
 
     [Fact]

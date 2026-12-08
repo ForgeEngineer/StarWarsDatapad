@@ -40,7 +40,7 @@ public sealed class FakeSwapiClient : ISwapiClient
             Gender = "male",
             Homeworld = Api + "planets/1",
             Films = [Api + "films/1", Api + "films/2"],
-            Species = [Api + "species/1"],
+            Species = [], // As in the real SWAPI: humans have no species listed.
             Starships = [Api + "starships/12"],
             Vehicles = [Api + "vehicles/14"],
             Url = Api + "people/1",
