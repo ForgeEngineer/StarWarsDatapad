@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.state-message {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-muted);
+  text-align: center;
+
+  p {
+    margin: 0 0 var(--space-2);
+  }
+
+  &.error {
+    align-content: center;
+    color: var(--color-text);
+  }
+}
+
+.details {
+  padding: var(--space-3);
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.avatar {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  cursor: help;
+}
+
+.card-message {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--color-muted);
+}
+
+.rows {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--space-1) var(--space-3);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    width: 45%;
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  tr + tr {
+    border-top: 1px solid var(--color-border);
+  }
+}

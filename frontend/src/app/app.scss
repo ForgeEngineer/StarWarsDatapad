@@ -28,11 +28,11 @@
   padding: var(--space-4);
 }
 
-.details-placeholder {
+/* The details panel, with room below it for the films, starships and vehicles sections. */
+.details-column {
   display: grid;
-  place-items: center;
-  min-height: 16rem;
-  color: var(--color-muted);
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 @media (max-width: 768px) {

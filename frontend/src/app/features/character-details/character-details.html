@@ -1,0 +1,82 @@
+@let state = store.details();
+@switch (state.status) {
+  @case ('idle') {
+    <p class="panel state-message">Select a character to view details</p>
+  }
+  @case ('loading') {
+    <p class="panel state-message" role="status">Loading details…</p>
+  }
+  @case ('notFound') {
+    <p class="panel state-message">Character not found.</p>
+  }
+  @case ('error') {
+    <div class="panel state-message error" role="alert">
+      <p>{{ state.errorMessage }}</p>
+      <button type="button" class="retry" (click)="store.retryDetails()">Retry</button>
+    </div>
+  }
+  @case ('loaded') {
+    @if (state.data; as character) {
+      <article class="panel details" aria-labelledby="character-name">
+        <header class="details-header">
+          <svg class="avatar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+          </svg>
+          <h2 id="character-name">{{ character.name }}</h2>
+        </header>
+
+        <div class="sections">
+          <section class="card attributes" aria-labelledby="attributes-title">
+            <h3 id="attributes-title" class="panel-title">ATTRIBUTES</h3>
+            <ng-container *ngTemplateOutlet="table; context: { $implicit: attributeRows() }" />
+          </section>
+
+          <section class="card" aria-labelledby="species-title">
+            <h3 id="species-title" class="panel-title">SPECIES</h3>
+            @if (character.species; as species) {
+              <p class="card-name">
+                {{ species.name }}
+                @if (species.isAssumed) {
+                  <span class="badge" [title]="assumedSpeciesNote"
+                    >assumed<span class="visually-hidden">: {{ assumedSpeciesNote }}</span></span
+                  >
+                }
+              </p>
+              <ng-container *ngTemplateOutlet="table; context: { $implicit: speciesRows() }" />
+            } @else if (isUnavailable('species')) {
+              <p class="card-message">Couldn't load species.</p>
+            } @else {
+              <p class="card-message">Not available</p>
+            }
+          </section>
+
+          <section class="card" aria-labelledby="homeworld-title">
+            <h3 id="homeworld-title" class="panel-title">HOMEWORLD</h3>
+            @if (character.homeworld; as homeworld) {
+              <p class="card-name">{{ homeworld.name }}</p>
+              <ng-container *ngTemplateOutlet="table; context: { $implicit: homeworldRows() }" />
+            } @else if (isUnavailable('homeworld')) {
+              <p class="card-message">Couldn't load homeworld.</p>
+            } @else {
+              <p class="card-message">Not available</p>
+            }
+          </section>
+        </div>
+      </article>
+    }
+  }
+}
+
+<ng-template #table let-rows>
+  <table class="rows">
+    <tbody>
+      @for (row of rows; track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td>{{ row.value }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
