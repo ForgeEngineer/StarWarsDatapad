@@ -1,3 +1,4 @@
+using StarWarsDatapad.Api.ErrorHandling;
 using StarWarsDatapad.Application;
 using StarWarsDatapad.Infrastructure;
 
@@ -5,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<SwapiUnavailableExceptionHandler>();
 builder.Services.AddOpenApi();
 
 builder.Services.AddApplication();

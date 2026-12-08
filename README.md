@@ -51,6 +51,39 @@ The tests never call the real SWAPI: unit tests substitute `ISwapiClient`, and i
 
 TODO: Layers, dependencies and request flow from the Angular UI to SWAPI.
 
+### API
+
+Two read-only endpoints, served by `CharactersController`. JSON is camelCase. Every error is an RFC 7807 `application/problem+json` body. In Development the OpenAPI document (`/openapi/v1.json`) lists every response below.
+
+| Endpoint | Responses |
+|---|---|
+| `GET /api/characters?search={q}` | **200**: array of `{ id, name }` sorted by name. `search` is optional (omitted or blank returns everyone) and matches names case- and accent-insensitively. No match is **200** with `[]`, not 404. **400**: `search` longer than 100 characters (validation problem with `errors.search`). **502**: SWAPI unavailable. |
+| `GET /api/characters/{id}` | **200**: `id`, `name`, `attributes`, `species`, `homeworld`, `films` (all films by episode, each with `appearsIn`), `starships`, `vehicles`, `unavailableSections`. **404**: no character with that id (or a non-integer id). **502**: SWAPI unavailable. |
+
+Example:
+
+```http
+GET /api/characters?search=luke
+
+200 OK
+Content-Type: application/json; charset=utf-8
+
+[{"id":1,"name":"Luke Skywalker"}]
+```
+
+```http
+GET /api/characters/999
+
+404 Not Found
+Content-Type: application/problem+json; charset=utf-8
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Character not found","status":404,"detail":"No character with id 999 exists.","traceId":"00-..."}
+```
+
+A `502` body is always generic (`"title": "Star Wars API is unavailable"`). The upstream error is logged, never returned.
+
+There is no CORS policy: in development the Angular dev server proxies `/api` to the backend (`frontend/proxy.conf.json`), so the browser only ever talks to its own origin. A deployment that serves the UI from a different origin would need one.
+
 ## Key decisions & tradeoffs
 
 TODO: Caching and server-side search, Clean Architecture without CQRS, signals-based UI.
@@ -64,6 +97,10 @@ TODO: Caching and server-side search, Clean Architecture without CQRS, signals-b
 - **Joins by id, not by URL string.** Related resources are matched on the numeric id from `SwapiUrl.TryGetId`, so `.../species/1` and `.../species/1/` are the same resource. A reference that doesn't resolve (unknown id or malformed URL) is skipped: a missing starship is dropped from the list, and a missing species or homeworld becomes `null`.
 - **"unknown" / "n/a" normalized in one place.** `SwapiValue.Normalize` turns null, blank, `"unknown"` and `"n/a"` (trimmed, case-insensitive) into `null` and trims everything else. `"none"` is kept because it is a real value (e.g. hair color). The backend returns raw SWAPI text otherwise: units (`cm`, `kg`) are a presentation concern for the frontend.
 - **All films, flagged.** Details return every film sorted by episode, with `AppearsIn` marking the character's films. That matches the wireframe, which shows non-appearing films dimmed, and saves the frontend a second request.
+- **Thin controllers.** `CharactersController` calls `ICharacterService` and maps the result to HTTP: `Ok(...)`, or a 404 `Problem(...)` when the service returns `null`. Input limits are declarative (`[StringLength(100)]` on `search`, `{id:int}` on the route), and `[ApiController]` turns a violation into a 400 `ValidationProblemDetails`. The controller has no `try`/`catch`.
+- **One `IExceptionHandler` for upstream failure.** `SwapiUnavailableExceptionHandler` turns `SwapiUnavailableException` into a 502 ProblemDetails with a fixed title and detail. The exception's message and inner exception can contain upstream URLs and error text, so they go to the log (at Warning, because an upstream outage is not a bug here) and never to the response. Any other exception is not handled there and stays the framework's default 500 ProblemDetails.
+- **Domain records as the response contract.** The endpoints return `CharacterSummary` and `CharacterDetails` directly instead of separate API DTOs. With one consumer (our own UI) and a contract that changes together with the model, a mapping layer would only duplicate the same fields. Tradeoff: renaming a domain property changes the JSON. If the API ever had to evolve independently of the model (external clients, versioning), I would add API response DTOs at that point.
+- **Integration tests are the API safety net.** The controllers hold no logic, so they have no unit tests of their own. `CharactersEndpointTests` drive the whole HTTP pipeline (routing, validation, serialization, exception handling) through `WebApplicationFactory<Program>`, with `ISwapiClient` replaced by an in-memory `FakeSwapiClient` that can make any collection fail. Business rules stay covered by fast unit tests on `CharacterService`, and the HTTP contract (status codes, content types, camelCase, no error leakage) by the integration tests.
 
 ## Alternatives considered
 
